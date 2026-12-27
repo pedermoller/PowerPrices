@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forbrugsvægtet vs. tidsvægtet elpris i Danmark</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="inner">
+  <h1>Elpriser: VWAP vs. tidsgennemsnit</h1>
+  <nav><a href="index.html" aria-current="page">Værktøj</a><a href="rapport.html">Rapport &amp; datakilder</a></nav>
+  <span class="stamp" id="stamp"></span>
+</div></header>
+
+<main id="app" class="loading">
+  <p class="lead">Hvor meget dyrere (eller billigere) er strømmen, når prisen vægtes med, hvornår den
+    faktisk bruges? <b>VWAP</b> er den forbrugsvægtede gennemsnitspris (Σ pris × forbrug / Σ forbrug),
+    <b>TWAP</b> er det simple tidsgennemsnit af day-ahead-prisen. Forskellen viser, om forbruget typisk ligger
+    i dyre eller billige timer.</p>
+
+  <section class="card" aria-label="Filtre">
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Prisbegreb">
+        <button type="button" data-price="spot" aria-pressed="true">Spotpris (ekskl. moms)</button>
+        <button type="button" data-price="total" aria-pressed="false">Samlet pris inkl. tariffer, elafgift og moms</button>
+      </div>
+      <div class="presets" role="group" aria-label="Hurtigvalg af periode">
+        <button type="button" data-preset="all">Hele perioden</button>
+        <button type="button" data-preset="5y">Seneste 5 år</button>
+        <button type="button" data-preset="12m">Seneste 12 mdr.</button>
+        <button type="button" data-preset="ytd">År til dato</button>
+        <select id="yearSel" aria-label="Vælg år"><option value="">Vælg år…</option></select>
+      </div>
+    </div>
+    <div class="range-wrap">
+      <div class="range-dates">
+        <label>Fra <input type="date" id="dFrom"></label>
+        <span class="len" id="lenTxt"></span>
+        <label>Til <input type="date" id="dTo"></label>
+      </div>
+      <div class="dual" id="dual">
+        <div class="track"></div><div class="fill" id="fill"></div>
+        <input type="range" id="rFrom" aria-label="Periodens startdato">
+        <input type="range" id="rTo" aria-label="Periodens slutdato">
+      </div>
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <p class="note" id="totalNote" hidden>Samlet pris findes fra 2019 (tarif- og afgiftsdata i DataHub). Perioden er afgrænset derefter.</p>
+  </section>
+
+  <section class="card" aria-labelledby="kpiH">
+    <h2 id="kpiH">Valgt periode</h2>
+    <p class="sub" id="kpiSub"></p>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="card" aria-labelledby="yH">
+    <h2 id="yH">Forskel pr. år: VWAP − TWAP</h2>
+    <p class="sub" id="ySub">Kalenderår (dansk tid). Positiv værdi = forbruget ligger i gennemsnit i dyrere timer end tidsgennemsnittet.</p>
+    <div class="filters" style="margin-bottom:10px">
+      <div class="seg" role="group" aria-label="Enhed">
+        <button type="button" data-unit="pct" aria-pressed="true">Procent</button>
+        <button type="button" data-unit="abs" aria-pressed="false">DKK/kWh</button>
+      </div>
+    </div>
+    <div class="legend" id="yLegend"></div>
+    <div class="chart" id="yChart"></div>
+  </section>
+
+  <section class="card" aria-labelledby="mH">
+    <h2 id="mH">VWAP og TWAP pr. måned i den valgte periode</h2>
+    <p class="sub">DKK/kWh. Vælg område:</p>
+    <div class="filters" style="margin-bottom:10px">
+      <div class="seg" role="group" aria-label="Område">
+        <button type="button" data-marea="DK1" aria-pressed="false">DK1</button>
+        <button type="button" data-marea="DK2" aria-pressed="false">DK2</button>
+        <button type="button" data-marea="DK" aria-pressed="true">DK samlet</button>
+      </div>
+    </div>
+    <div class="legend" id="mLegend"></div>
+    <div class="chart" id="mChart"></div>
+  </section>
+
+  <section class="card" aria-labelledby="tH">
+    <h2 id="tH">Årstabel</h2>
+    <p class="sub">DKK/kWh. Indeværende år er år til dato. <a class="dl" href="data/aarstal.csv" download>Download CSV</a></p>
+    <div class="tablewrap"><table class="data" id="yTable"></table></div>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

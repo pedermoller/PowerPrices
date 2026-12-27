@@ -1,0 +1,18 @@
+{
+ "genereret": "2026-12-27T21:59+00:00",
+ "fra": "2005-01-01",
+ "til": "2026-12-17",
+ "total_fra": "2019-01-01",
+ "kvarter_fra": "2025-10-01",
+ "netselskaber": {
+  "DK1": "N1 A/S (net 131)",
+  "DK2": "Radius Elnet A/S"
+ },
+ "manglende_forbrugstimer_interpoleret": {
+  "DK1": 0,
+  "DK2": 0
+ },
+ "seneste_pris": "2026-12-28 23:45:00+01:00",
+ "seneste_forbrug": "2026-12-18 00:00:00+01:00",
+ "vat": 0.25
+}

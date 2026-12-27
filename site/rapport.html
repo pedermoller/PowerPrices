@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport: forbrugsvægtede vs. tidsvægtede elpriser i Danmark</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="inner">
+  <h1>Elpriser: VWAP vs. tidsgennemsnit</h1>
+  <nav><a href="index.html">Værktøj</a><a href="rapport.html" aria-current="page">Rapport &amp; datakilder</a></nav>
+  <span class="stamp" id="stamp"></span>
+</div></header>
+
+<main>
+<article class="report">
+  <h1 style="font-size:1.6rem;margin-bottom:.2em">Forbrugsvægtede og tidsvægtede elpriser i Danmark</h1>
+  <p class="muted" id="cover"></p>
+
+  <h2>1. Sammenfatning</h2>
+  <p id="summary">Indlæser…</p>
+  <p>I 2005–2021 lå den forbrugsvægtede spotpris (VWAP) for Danmark samlet hvert år ca. 2–7 % over tidsgennemsnittet (TWAP). Forbruget er
+    størst i dag- og aftentimerne, hvor prisen traditionelt også var højest. Fra 2022 er billedet ændret: i DK1 er
+    VWAP siden 2022 hvert år lavere end TWAP, og i DK2 er tillægget mindre end tidligere (stand december 2026). En sandsynlig forklaring er den hastige udbygning med
+    solceller, som trykker priserne midt på dagen, hvor forbruget er højt. Analysen her måler forskellen, men tester ikke årsagen. Tallene nedenfor
+    opdateres automatisk hver nat.</p>
+
+  <h3>Spotpris (day-ahead, ekskl. moms), DKK/kWh</h3>
+  <div class="tablewrap"><table class="data" id="tSpot"></table></div>
+  <h3>Samlet pris (spot + nettariffer + elafgift, inkl. moms), DKK/kWh</h3>
+  <div class="tablewrap"><table class="data" id="tTotal"></table></div>
+  <p class="note">* Delår. Forskel = VWAP − TWAP; procent = VWAP / TWAP − 1.</p>
+
+  <h2>2. Definitioner</h2>
+  <p>For et prisområde og en periode med intervaller <i>i</i> (timer eller kvarterer) med pris <i>p<sub>i</sub></i>
+    (DKK/kWh), forbrug <i>q<sub>i</sub></i> (MWh) og varighed <i>d<sub>i</sub></i> (timer):</p>
+  <div class="formula">VWAP = Σ<sub>i</sub> p<sub>i</sub> q<sub>i</sub> / Σ<sub>i</sub> q<sub>i</sub>
+    &nbsp;&nbsp;&nbsp;&nbsp; TWAP = Σ<sub>i</sub> p<sub>i</sub> d<sub>i</sub> / Σ<sub>i</sub> d<sub>i</sub></div>
+  <div class="formula">Forskel = VWAP − TWAP (DKK/kWh) &nbsp;&nbsp;&nbsp;&nbsp; Forskel % = (VWAP / TWAP − 1) · 100</div>
+  <p><b>DK samlet</b> er det forbrugsvægtede gennemsnit af områdernes nøgletal:
+    VWAP<sub>DK</sub> = Σ<sub>områder</sub> Σ<sub>i</sub> p q / Σ q (den samlede forbrugsvægtede pris), og
+    TWAP<sub>DK</sub> = (Q<sub>DK1</sub>·TWAP<sub>DK1</sub> + Q<sub>DK2</sub>·TWAP<sub>DK2</sub>) / (Q<sub>DK1</sub> + Q<sub>DK2</sub>),
+    hvor Q er områdets samlede forbrug i perioden. Dermed måler forskellen for DK alene tidsprofilen inden for
+    hvert område, ikke at DK1 og DK2 har forskellig størrelse og prisniveau.</p>
+  <p>Årstal er kalenderår i dansk tid (Europe/Copenhagen). Perioder i værktøjet består af hele dage.</p>
+
+  <h2>3. Datakilder</h2>
+  <p>Alle data hentes fra Energinets åbne API <a href="https://www.energidataservice.dk/">Energi Data Service</a>
+    (gratis, ingen nøgle; <a href="https://www.energidataservice.dk/guides/api-guides">API-vejledning</a>).</p>
+  <table class="data">
+    <thead><tr><th>Datasæt</th><th style="text-align:left">Indhold</th><th style="text-align:left">Dækning</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://www.energidataservice.dk/tso-electricity/Elspotprices">Elspotprices</a></td><td style="text-align:left">Day-ahead-timepriser, DK1/DK2, DKK og EUR</td><td style="text-align:left">til og med 30.9.2025</td></tr>
+      <tr><td><a href="https://www.energidataservice.dk/tso-electricity/DayAheadPrices">DayAheadPrices</a></td><td style="text-align:left">Day-ahead-kvarterspriser, DK1/DK2, DKK og EUR</td><td style="text-align:left">fra 1.10.2025</td></tr>
+      <tr><td><a href="https://www.energidataservice.dk/tso-electricity/ProductionConsumptionSettlement">ProductionConsumptionSettlement</a></td><td style="text-align:left">Afregnet bruttoforbrug pr. time og prisområde (<code>GrossConsumptionMWh</code>)</td><td style="text-align:left">fra 2005, ca. 10 dages forsinkelse</td></tr>
+      <tr><td><a href="https://www.energidataservice.dk/tso-electricity/DatahubPricelist">DatahubPricelist</a></td><td style="text-align:left">Tariffer og afgifter fra DataHub (Energinet og netselskaber)</td><td style="text-align:left">fuldt fra 2019</td></tr>
+    </tbody>
+  </table>
+  <p>Elafgiftens satser er krydstjekket mod
+    <a href="https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/elafgiftsloven">Skatte- og Vækstministeriets satsoversigt</a>
+    (fx 0,8 øre/kWh i 2026–2027).</p>
+  <p>Analyseperiode: spotpriser fra <b>2005</b> (første år med timeforbrug pr. prisområde i samme kilde), samlet pris fra
+    <b>2019</b> (første år hvor både elafgift, Energinets tariffer og netselskabernes tariffer findes i DataHub-prislisten).</p>
+
+  <h2>4. Hvorfor ikke separate priser fra Nord Pool og EPEX?</h2>
+  <p>Day-ahead-markedet er en fælleseuropæisk koblet auktion (SDAC). Alle børser (NEMO’er), fx Nord Pool og EPEX SPOT,
+    indsender ordrer til samme algoritme, og der fremkommer <b>én clearingpris pr. prisområde og tidsinterval</b> uanset
+    børs. En volumenvægtning på tværs af børser giver derfor præcis den samme pris: hvis 60 % handles på EPEX og 40 % på
+    Nord Pool til samme pris <i>p</i>, er gennemsnittet <i>p</i>. Blokordrer har ingen selvstændig pris, men afregnes til de
+    samme time-/kvarterspriser. Børsfordelingen påvirker altså kun vægtene, ikke priserne. Børsernes omsætningstal er
+    i øvrigt ikke frit tilgængelige. Vi bruger derfor det afregnede forbrug som vægt. Det er også det mest relevante
+    for spørgsmålet “hvad koster strømmen, når den bruges?”.</p>
+  <p>Intraday-auktionerne (IDA1–3, fra juni 2024) og den kontinuerte intradayhandel indgår ikke. Volumen er lille, og
+    data er ikke frit tilgængelige.</p>
+
+  <h2>5. Metode</h2>
+  <h3>5.1 Tidsopløsning og opsampling af forbrug</h3>
+  <p>Den 1. oktober 2025 overgik SDAC fra timer til 15-minutters intervaller. Fra den dato er priserne pr. kvarter,
+    mens Energinets afregnede forbrug stadig er pr. time. Til VWAP i kvartersperioden opsamples timeforbruget til
+    kvarterer med maksimal-glathedsmetoden fra Benth, Koekebakker &amp; Ollmar
+    (<i>“Extracting and applying smooth forward curves from average-based commodity contracts with seasonal
+    variation”</i>, Journal of Derivatives, 2007). Metoden er udviklet til at konstruere en glat kurve ud fra
+    gennemsnitsbaserede kontrakter. Her er “kontrakterne” timerne, og den observerede “pris” er timens
+    gennemsnitlige effekt.</p>
+  <p>Kurven er <i>f(t) = s(t) + ε(t)</i>, hvor <i>ε</i> er en 4.-grads polynomiel spline med et polynomium pr. time.
+    Vi sætter <i>s(t) = 0</i>, fordi timeværdierne allerede indeholder døgnprofilen. ε findes som løsningen til</p>
+  <div class="formula">min ∫ ε″(t)² dt &nbsp; under &nbsp; ε, ε′, ε″ kontinuerte i alle knudepunkter, &nbsp; ε′(t<sub>n</sub>) = 0,
+    &nbsp; og &nbsp; ∫<sub>time j</sub> ε(t) dt = F<sub>j</sub> for alle timer j</div>
+  <p>Det er et ligningsbundet kvadratisk program. Som i artiklens ligning (3.9) løses det direkte via
+    Lagrange-betingelserne [2H Aᵀ; A 0][x; λ] = [0; b] (her med et sparse system). Kvarterets forbrug er integralet
+    af kurven over kvarteret. Pr. konstruktion summer de fire kvarterer præcis til timens forbrug, så månedlige og
+    årlige forbrugsmængder er uændrede. Opsamplingen omfordeler blot forbruget inden for timen i et glat forløb.
+    Implementeringen findes i <code>pipeline/upsample.py</code>.</p>
+  <p>Før 1.10.2025 er både pris og forbrug pr. time, og der er intet at opsample. Priser opsamples aldrig: de er
+    observerede auktionspriser.</p>
+
+  <h3>5.2 Følsomhed over for opsamplingen</h3>
+  <p>Tabellen viser VWAP i kvartersperioden under to antagelser: (a) spline-opsamplet forbrug (anvendt) og
+    (b) fladt forbrug inden for timen. Bemærk at (b) matematisk er identisk med at regne med timegennemsnittet af
+    kvarterspriserne og timeforbrug (Σ<sub>kvarter</sub> p·Q/4 = Q·p̄<sub>time</sub>). Forskellen (a) − (b) er derfor
+    præcis den ekstra information, som kvartersopløsningen af priserne giver, når forbruget også varierer inden for timen.</p>
+  <div class="tablewrap"><table class="data" id="tSens"></table></div>
+  <p class="note" id="sensNote"></p>
+
+  <h3>5.3 Samlet pris: tariffer, afgift og moms</h3>
+  <p>Den samlede pris pr. interval er</p>
+  <div class="formula">p<sup>samlet</sup> = (spot + Energinet-tariffer + nettarif + elafgift) × 1,25</div>
+  <ul>
+    <li><b>Energinet:</b> transmissionsnettarif (40000), systemtarif (41000), PSO-tarif (42000, udfaset 2022) og
+      balancetarif for forbrug (45013, til 2022).</li>
+    <li><b>Nettarif (netselskab):</b> husstandstarif (C-kunde, timeafregnet) hos det største netselskab i hvert område:
+      <span id="dsoNames"></span>. Tidsdifferentierede tariffer (spidslast 17–21 m.m.) anvendes time for time.
+      N1’s særskilte rabatlinjer (“Rabat på nettarif”) er modregnet.</li>
+    <li><b>Elafgift:</b> almindelig sats fra DataHub (fx 72,0 øre/kWh i 2025, 0,8 øre/kWh i 2023 1. halvår og 2026–2027).</li>
+    <li><b>Moms:</b> 25 % af det hele.</li>
+  </ul>
+  <p>Ikke medtaget: elhandlerens tillæg og abonnementer, faste abonnementer hos net og Energinet (ikke pr. kWh), og
+    reduceret elafgift for elopvarmede boliger.</p>
+
+  <h2>6. Forbehold</h2>
+  <ul>
+    <li><b>Vægten er det samlede forbrug</b> i prisområdet (husholdninger, erhverv og industri), ikke en
+      husstandsprofil. Husholdningernes profil er mere aftenpræget, så deres VWAP-tillæg er sandsynligvis større end
+      det viste.</li>
+    <li>Den <b>samlede pris</b> bruger husstandstariffer, men vægtes med det samlede forbrug. Den viser altså, hvad en
+      husstand med områdets samlede forbrugsprofil ville betale. Tarifferne gælder kun for kunder i det valgte
+      netselskab.</li>
+    <li>Afregnet forbrug kan blive revideret. Pipelinen henter derfor de seneste to år igen ved hver opdatering.</li>
+    <li>Data for de sidste ca. 10 dage mangler, fordi afregningsdata offentliggøres med forsinkelse. Værktøjet viser kun
+      perioder med både pris og forbrug.</li>
+    <li>Spotpriser i DKK er Energinets omregning fra EUR.</li>
+  </ul>
+
+  <h2>7. Opdatering og kode</h2>
+  <p>En planlagt GitHub Actions-workflow kører hver nat. Den henter nye data fra Energi Data Service
+    (<code>pipeline/fetch.py</code>), genberegner datasættene (<code>pipeline/build.py</code>) og udgiver siden på
+    GitHub Pages. Al beregning af perioder sker i browseren ud fra daglige summer af p·q, q, p·d og d. Derfor er
+    resultaterne for vilkårlige perioder eksakte og ikke gennemsnit af gennemsnit.</p>
+  <p class="note" id="metaNote"></p>
+</article>
+</main>
+<script src="common.js"></script>
+<script src="rapport.js"></script>
+</body>
+</html>

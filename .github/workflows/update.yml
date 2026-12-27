@@ -1,0 +1,54 @@
+name: Opdater data og udgiv side
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # hver nat kl. 04:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", "pipeline/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Hent data fra Energi Data Service
+        if: github.event_name != 'push'
+        run: python pipeline/fetch.py
+      - name: Byg datasæt
+        run: python pipeline/build.py
+      - name: Commit opdaterede data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw site/data
+          if git diff --cached --quiet; then echo "Ingen ændringer"; else git commit -m "Dataopdatering $(date -u +%F)" && git push; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
